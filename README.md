@@ -249,28 +249,69 @@ Add screenshots of the following screens:
 
 Demo video: Add your recording link here.
 
-## AI Tool Usage
+## AI Tool Usage — CodeZero (15%)
 
-Document each AI-assisted activity with:
-- What you asked the tool to do.
-- What the tool suggested.
-- What you independently checked.
-- What you changed or rejected.
-- The verified outcome and supporting evidence.
+CodeZero was selected as the AI-assisted development tool for repository exploration, technical analysis and engineering workflow review during Drift Ledger development.
 
-### Code0 Activities
+### Tool Configuration
 
-Add 3–5 genuine Code0 activities with evidence. Do not claim activities that were not performed.
+- Tool: Frigga CodeZero
+- Version: 2.3.2+50
+- AI Provider: OpenRouter
+- Provider tier: Free
+- Repository: [anhad005/drift-ledger](https://github.com/anhad005/drift-ledger)
 
-| Activity | What was requested | What was independently verified | Evidence |
-|---|---|---|---|
-| Understanding | Fill in from actual Code0 session | Fill in | Add screenshot |
-| API design | Fill in from actual Code0 session | Fill in | Add screenshot |
-| Database review | Fill in from actual Code0 session | Fill in | Add test evidence |
-| Testing | Fill in from actual Code0 session | Fill in | Add test evidence |
-| Debugging/refactoring | Fill in from actual Code0 session | Fill in | Add before/after evidence |
+### Activity 1: Understanding the Ownership Claim and Handover Workflow
 
-## Known Limitations
+**Objective:** Understand the complete ownership workflow across the MERN application.
+
+**Prompt:** Asked CodeZero to trace the Claim button from the React frontend through the API utility, Express routes, actor middleware, assets controller, claims service, Mongoose model and MongoDB update.
+
+**CodeZero contribution:** Successfully inspected the repository and generated a detailed workflow explanation covering:
+
+- Frontend mutation handling using TanStack Query.
+- Express routing and actor middleware.
+- Controller-to-service delegation.
+- Claim creation and 48-hour expiry.
+- Atomic MongoDB updates using `findOneAndUpdate`.
+- Concurrent claim protection.
+- Handover submission and independent approval.
+- Claim release and history recording.
+
+**Independent verification:** Reviewed the referenced source files and checked the concurrent claim and approval tests in `server/tests/api.test.js`.
+
+**Outcome:** Obtained an end-to-end understanding of the ownership lifecycle and the important business rules governing claims and handovers.
+
+### Additional Activities Attempted
+
+| Activity | Objective | Outcome |
+|---|---|---|
+| API design review | Review validation, HTTP status codes, actor checks, backup validation and atomic updates. | Repository files inspected, but provider error interrupted the analysis. |
+| Database concurrency review | Examine atomic claims, race conditions and expired claims. | Prompt submitted; OpenRouter returned HTTP 400. |
+| Risk-engine testing review | Identify missing boundary and combination tests in the health-scoring service. | Prompt submitted; provider error prevented completion. |
+| Debugging review | Investigate repository inspection and backend integration issues. | Further prompts attempted; provider error persisted. |
+
+### Independent Engineering Verification
+
+The implementation was independently tested through:
+
+- Backend automated testing: 14 tests passing across two test files.
+- Frontend ESLint and production build checks.
+- Concurrent claim integration testing.
+- Browser testing of claim, handover and independent approval.
+- Departure simulation and actual departure processing.
+- CSV import with partial success and per-row validation errors.
+- Backend-offline behaviour testing.
+
+### Tool Integration Limitations
+
+CodeZero authentication and local repository discovery succeeded. However, subsequent OpenRouter requests repeatedly failed because the provider received malformed tool-call JSON arguments.
+
+The failure prevented completion of the additional planned analysis activities. No unverified AI recommendations were incorporated into the application.
+
+### Evidence
+
+The CodeZero conversation log contains the successful repository exploration, workflow explanation, additional attempted activities and provider error diagnostics.
 
 - The Acting as selector is a demo identity mechanism, not authentication.
 - Owner activity data is manually entered or seeded.

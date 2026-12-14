@@ -249,6 +249,8 @@ Each row is validated independently. Successful rows are saved while invalid row
  Departure impact simulation
 <img width="947" height="419" alt="Screenshot 2026-12-14 115632" src="https://github.com/user-attachments/assets/d94d6bfe-6b17-4a71-a9d8-91ac423c1a57" />
 
+
+
  Contact lookup
 <img width="705" height="277" alt="Screenshot 2026-12-14 115734" src="https://github.com/user-attachments/assets/68d40d65-934e-41d6-aaef-441c69a73d8e" />
 <img width="836" height="385" alt="Screenshot 2026-12-14 115752" src="https://github.com/user-attachments/assets/d3a8b397-0d88-4ebb-ae09-a9fe43448c2a" />

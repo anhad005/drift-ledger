@@ -1,4 +1,3 @@
-
 # Drift Ledger
 
 **Engineering asset ownership risk and handover management.**
@@ -237,17 +236,29 @@ name,type,criticality,description,ownerEmail,backupEmail,ownerActivityShare,revi
 Each row is validated independently. Successful rows are saved while invalid rows are returned with their corresponding CSV row number and error message.
 
 ## Screenshots and Demo
-
-Add screenshots of the following screens:
-
 - [ ] Dashboard and asset inventory
-- [ ] Asset details and risk explanations
-- [ ] Handover and approval workflow
-- [ ] Departure impact simulation
-- [ ] Contact lookup
-- [ ] CSV import results
+<img width="947" height="446" alt="Screenshot 2026-12-14 114819" src="https://github.com/user-attachments/assets/c02af31a-6972-44b0-9bde-27330c175b61" />
 
-Demo video: Add your recording link here.
+- [ ] Asset details and risk explanations
+<img width="823" height="410" alt="Screenshot 2026-12-14 115343" src="https://github.com/user-attachments/assets/943cf402-842c-4fd7-a82c-702ae7353005" />
+
+- [ ] Handover and approval workflow
+<img width="898" height="435" alt="Screenshot 2026-12-14 115525" src="https://github.com/user-attachments/assets/5ba4c02f-1875-4b3e-8e01-a9ac8b253cf4" />
+<img width="842" height="433" alt="Screenshot 2026-12-14 115543" src="https://github.com/user-attachments/assets/3c697b36-07e2-4594-be04-649fd641bc4e" />
+
+- [ ] Departure impact simulation
+<img width="947" height="419" alt="Screenshot 2026-12-14 115632" src="https://github.com/user-attachments/assets/d94d6bfe-6b17-4a71-a9d8-91ac423c1a57" />
+
+- [ ] Contact lookup
+<img width="705" height="277" alt="Screenshot 2026-12-14 115734" src="https://github.com/user-attachments/assets/68d40d65-934e-41d6-aaef-441c69a73d8e" />
+<img width="836" height="385" alt="Screenshot 2026-12-14 115752" src="https://github.com/user-attachments/assets/d3a8b397-0d88-4ebb-ae09-a9fe43448c2a" />
+
+- [ ] CSV import results
+<img width="938" height="440" alt="Screenshot 2026-12-14 115855" src="https://github.com/user-attachments/assets/ad80ba7a-c5af-456e-94d5-8caabf56244e" />
+<img width="535" height="227" alt="Screenshot 2026-12-14 115903" src="https://github.com/user-attachments/assets/853e7b75-50c4-45c8-b2f0-60b2004076b9" />
+
+
+Demo video: (https://drive.google.com/file/d/1YA6WCJu4tp7zzdnVlEBcmYfb3ADJjUTA/view?usp=sharing)
 
 ## AI Tool Usage — CodeZero (15%)
 

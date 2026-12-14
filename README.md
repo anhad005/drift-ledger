@@ -264,7 +264,7 @@ Demo video: (https://drive.google.com/file/d/1YA6WCJu4tp7zzdnVlEBcmYfb3ADJjUTA/v
 
 ## AI Tool Usage — CodeZero (15%)
 
-CodeZero was selected as the AI-assisted development tool for repository exploration, technical analysis and engineering workflow review during Drift Ledger development.
+CodeZero was used as an AI-assisted engineering tool for repository exploration, workflow tracing, backend API review, database-concurrency analysis and test-coverage review.
 
 ### Tool Configuration
 
@@ -274,39 +274,58 @@ CodeZero was selected as the AI-assisted development tool for repository explora
 - Provider tier: Free
 - Repository: [anhad005/drift-ledger](https://github.com/anhad005/drift-ledger)
 
-### Activity 1: Understanding the Ownership Claim and Handover Workflow
+### Activity 1: Trace the Ownership Claim and Handover Workflow
 
 **Objective:** Understand the complete ownership workflow across the MERN application.
 
-**Prompt:** Asked CodeZero to trace the Claim button from the React frontend through the API utility, Express routes, actor middleware, assets controller, claims service, Mongoose model and MongoDB update.
+**Prompt:** Asked CodeZero to trace the Claim action from the React frontend through the API utility, Express routes, actor middleware, controller, claims service, Mongoose model and MongoDB update.
 
-**CodeZero contribution:** Successfully inspected the repository and generated a detailed workflow explanation covering:
+**CodeZero contribution:** Inspected the repository and explained frontend mutation handling, API routing, actor identification, claim creation and expiry, atomic updates, concurrent claim protection, handover submission, independent approval, release and history recording.
 
-- Frontend mutation handling using TanStack Query.
-- Express routing and actor middleware.
-- Controller-to-service delegation.
-- Claim creation and 48-hour expiry.
-- Atomic MongoDB updates using `findOneAndUpdate`.
-- Concurrent claim protection.
-- Handover submission and independent approval.
-- Claim release and history recording.
+**Independent verification:** Followed the referenced source files and checked the related integration tests in `server/tests/api.test.js`.
 
-**Independent verification:** Reviewed the referenced source files and checked the concurrent claim and approval tests in `server/tests/api.test.js`.
+**Outcome:** Established an end-to-end understanding of the ownership lifecycle and its business rules.
 
-**Outcome:** Obtained an end-to-end understanding of the ownership lifecycle and the important business rules governing claims and handovers.
+### Activity 2: REST API Contract and Backend Review
 
-### Additional Activities Attempted
+**Objective:** Review the Claim, Handover, Approve and Release endpoints for validation, status codes, actor checks, claim expiry, backup validation, atomic updates and error handling.
 
-| Activity | Objective | Outcome |
-|---|---|---|
-| API design review | Review validation, HTTP status codes, actor checks, backup validation and atomic updates. | Repository files inspected, but provider error interrupted the analysis. |
-| Database concurrency review | Examine atomic claims, race conditions and expired claims. | Prompt submitted; OpenRouter returned HTTP 400. |
-| Risk-engine testing review | Identify missing boundary and combination tests in the health-scoring service. | Prompt submitted; provider error prevented completion. |
-| Debugging review | Investigate repository inspection and backend integration issues. | Further prompts attempted; provider error persisted. |
+**CodeZero contribution:** Inspected the Express routes, step controller, Zod validators, actor middleware, claims service and error middleware. It identified that Handover uses a strict request schema, while Claim, Approve and Release currently ignore request bodies. It also flagged the broad `err.type` handling branch in the error middleware for closer review. The report found the actor checks, self-approval check, backup checks and main claim-conflict handling in place.
+
+**Independent verification:** Cross-checked the findings against `server/src/controllers/assets.js`, `server/src/validators/index.js`, `server/src/services/claims.js` and `server/src/middleware/errors.js`. The frontend sends no body for Claim, Approve and Release, so a strict optional empty-object schema can reject unexpected fields without breaking the current UI. The error middleware's `err.type` branch should be narrowed to known body-parser error types rather than removed without checking its purpose.
+
+**Outcome:** Produced a concrete API-hardening review with file locations and trade-offs. No source code was changed by this activity.
+
+### Activity 3: MongoDB Atomic Claim and Concurrency Review
+
+**Objective:** Understand how the ownership claim uses MongoDB's atomic update operation and assess race-condition handling.
+
+**CodeZero contribution:** Traced `Asset.findOneAndUpdate()` in `server/src/services/claims.js`. The availability filter matches an asset with no claim or an expired claim; the update writes the new claim and appends a history event in the same document operation. A competing request that no longer matches receives a conflict response. CodeZero also explained claim expiry, the bounded history array and the risks of separating availability checks from writes.
+
+**Independent verification:** Checked the implementation and `server/tests/api.test.js`. The existing suite already tests two simultaneous claimers (one success and one conflict), claiming again after expiry, and prevention of self-approval. These existing tests were not incorrectly duplicated. Additional useful coverage would verify history consistency under competing requests, invalid or inactive backups, missing/inactive actors and release authorization.
+
+**Outcome:** Confirmed the core single-document atomic-claim approach and identified focused test opportunities. No database code was changed by this activity.
+
+### Activity 4: Risk-Scoring Test-Coverage Review
+
+**Objective:** Compare the risk-scoring rules with the tests in `server/tests/health.test.js`, without changing the scoring rules.
+
+**CodeZero contribution:** Reviewed `computeHealth()`, its configuration and the health tests. It identified untested boundaries and combinations involving the 30-day expiry window, 90-day verification grace period, 20% activity threshold, missing activity data, score capping and active-claim status overlay.
+
+**Independent verification and corrections:**
+
+- The current `expiring` test already asserts a score of exactly 40 and a `drifting` status, so a separate exact-40 test would be redundant unless the existing case is renamed for clarity.
+- The existing `no backup and overdue` case already checks a combined score of 45. A new test should specifically combine enough signals to exceed 100 and verify the cap.
+- The existing expired-claim test uses an orphaned asset. A separate case with an active owner and an expired claim would better prove that the underlying health status is restored.
+- The 30-day, 90-day and 20% equality boundaries, missing activity data, and an active claim overlaying an unhealthy asset still merit explicit tests.
+
+**Execution result:** CodeZero reported 8 health-test cases passing in `server/tests/health.test.js`. This activity did not add tests and did not report a complete test-suite run; the full suite result is recorded separately under Independent Engineering Verification.
+
+**Outcome:** Produced a targeted test-coverage plan without changing business rules or claiming unimplemented tests as complete.
 
 ### Independent Engineering Verification
 
-The implementation was independently tested through:
+The implementation was independently checked through:
 
 - Backend automated testing: 14 tests passing across two test files.
 - Frontend ESLint and production build checks.
@@ -318,21 +337,8 @@ The implementation was independently tested through:
 
 ### Tool Integration Limitations
 
-CodeZero authentication and local repository discovery succeeded. However, subsequent OpenRouter requests repeatedly failed because the provider received malformed tool-call JSON arguments.
+CodeZero successfully authenticated and discovered the local repository. Some earlier OpenRouter requests failed with a malformed tool-call JSON error. The four activities documented above are the analyses that produced usable results. CodeZero's reports were treated as suggestions and checked against the actual source and tests; no recommendations are represented as implemented unless they are already present in the repository.
 
-The failure prevented completion of the additional planned analysis activities. No unverified AI recommendations were incorporated into the application.
-
-### Evidence
-
-The CodeZero conversation log contains the successful repository exploration, workflow explanation, additional attempted activities and provider error diagnostics.
-
-- The Acting as selector is a demo identity mechanism, not authentication.
-- Owner activity data is manually entered or seeded.
-- Risk-scoring weights are configurable assumptions.
-- Asset history is capped at 100 events.
-- No email, Slack or automated alerts are implemented.
-- The application has not been fully validated on mobile screens.
-- Suggested successors are heuristic recommendations and require human review.
 
 ## Credits
 
